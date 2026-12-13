@@ -1,0 +1,870 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; connect-src 'none'; base-uri 'none'; form-action 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:">
+<title>价签回放 · Price Replay</title>
+<style>:root{--ink:#152e2c;--dim:#586b68;--shade:#344d49;--green:#115748;--muted:#e4eae5;--hair:#dbe3dd;--paper:#fff;--bg:#f3f5f1;--sage:#e1f1e8;--orange:#e7703c;--sun:#ffb88d;--serif:Georgia,serif;--mono:Consolas,"SFMono-Regular",monospace}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;color:var(--ink);background:var(--bg);font:15px/1.6 "Segoe UI Variable","Segoe UI","Microsoft YaHei UI","PingFang SC",sans-serif;-webkit-font-smoothing:antialiased;font-variant-numeric:tabular-nums}
+button,select,input,textarea{font:inherit;color:inherit;min-width:0}
+button,select,summary{cursor:pointer}
+button{padding:0;background:none;border:0;line-height:1.35;font-weight:600}
+button:hover,a:hover{color:#137964}
+button:disabled{opacity:.5;cursor:default}
+:focus-visible{outline:3px solid #db793d;outline-offset:3px}
+a{color:var(--green);text-decoration-thickness:1px;text-underline-offset:4px}
+p,h1,h2,h3,dl,dt,dd,ul{margin:0}
+p{color:var(--dim)}
+h1{font-size:clamp(24px,2.3vw,31px);line-height:1.32;letter-spacing:-.6px}
+h2{font-size:17px;line-height:1.45;letter-spacing:.1px}
+h3{font-size:15px;line-height:1.45}
+svg{flex:none;display:block}
+.wrap{width:min(1224px,94%);margin:auto}
+header{border-bottom:1px solid var(--hair);background:#ffffffed}
+.head,.brand,nav,.extra,.offline,.intro,.tools,.preset,.btn,.tabline,.flex,.switch,.moneyline,.reason,.callout,footer,.guideLinks,#exportRow{display:flex;align-items:center}
+.head{height:76px;gap:clamp(36px,6vw,90px)}
+.brand{gap:9px;line-height:1.12}
+.brand b{display:block;font-size:20px;letter-spacing:.3px;white-space:nowrap}
+.brand small{display:block;margin-top:5px;font:600 10px/1 var(--mono);letter-spacing:2.15px;color:#54716a}
+nav{align-self:stretch;gap:26px}
+nav button{padding:3px 2px 0;color:var(--dim);height:100%;font-size:15px;border-bottom:3px solid transparent}
+nav button[aria-current]{border-color:var(--green);color:var(--green)}
+.extra{margin-left:auto;gap:24px}
+.offline{font-size:13px;color:var(--green);gap:9px}
+.offline i{width:7px;height:7px;background:#218662;border-radius:50%;box-shadow:0 0 0 4px var(--sage)}
+#lang{font-size:13px;padding:6px 12px;border-radius:8px;border:1px solid var(--hair);background:#fff}
+.intro{gap:22px;justify-content:space-between;margin:29px 0 22px}
+.intro p{font-size:14px;margin-top:6px}
+.tools{gap:10px;flex-wrap:wrap}
+.preset{gap:10px}
+.preset label{font-size:13px;color:var(--dim);white-space:nowrap}
+.preset select{width:auto;max-width:265px;min-height:42px;padding-right:12px;background:white}
+.btn{gap:7px;justify-content:center;font-size:14px;padding:10px 16px;border:1px solid #cad6cf;min-height:42px;border-radius:10px;background:white}
+.btn:hover{border-color:var(--green);background:#f7fffb}
+.btn.primary{background:var(--green);color:#fff;border-color:var(--green)}
+.btn.primary:hover{background:#0e443b}
+.plus{font-size:18px;line-height:1}
+.workspace{display:grid;grid-template-columns:minmax(345px,.76fr) minmax(0,1.24fr);gap:20px;align-items:start}
+.sheet,.card,.lab article{background:#fff;border:1px solid var(--hair);border-radius:17px;padding:22px 24px;box-shadow:0 3px 8px #193d2d03;min-width:0}
+.tabline{gap:10px;margin-bottom:15px;flex-wrap:wrap}
+.step{font:600 12px var(--mono);color:var(--green);background:var(--sage);border-radius:7px;padding:6px 7px}
+.flag{font-size:12px;border-radius:6px;color:#835427;background:#fdf0db;line-height:1.5;padding:3px 8px;margin-left:auto;letter-spacing:.3px}
+.flag.own{background:#eaf1ed;color:var(--green)}
+.fields{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.span2{grid-column:span 2}.full{grid-column:1/-1}
+label{font-weight:500;font-size:13px;min-width:0;color:var(--shade)}
+label>span:first-child{display:block;margin-bottom:6px}
+input,select,textarea{display:block;width:100%;border:1px solid #d2dcd6;background:#fbfcfa;border-radius:9px;color:#152e2c;padding:8px 10px;font-weight:500;font-size:14px;line-height:1.42}
+input,select{height:40px}
+input,textarea{caret-color:var(--green);font-variant-numeric:tabular-nums}
+input:focus,textarea:focus,select:focus{border-color:var(--green);outline:none;box-shadow:0 0 0 3px #20765a1f;background:white}
+input::placeholder,textarea::placeholder{font-weight:400;color:#83928b}
+input[aria-invalid=true],textarea[aria-invalid=true]{border-color:#d25e37;background:#fffaf7}
+textarea{font:13px/1.6 var(--mono);resize:vertical;min-height:87px;tab-size:2}
+.clock{font-family:var(--mono);font-weight:400}
+details{margin-top:15px;padding:11px 13px;background:#f5f7f4;border-radius:10px}
+summary{font-size:13px;font-weight:600;line-height:1.7;color:var(--green)}
+summary small{float:right;font-size:12px;font-weight:500;color:var(--dim)}
+.wide{display:block;margin-top:11px}
+.divider{height:1px;background:var(--muted);margin:21px 0}
+.link{font-size:13px;color:var(--green);padding:3px 0;border-bottom:1px solid #bdd4c8}
+.tabline .link{margin-left:auto}
+.hint,.aside{font-size:12px;line-height:1.7;font-weight:400;color:var(--dim)}
+.hint{margin-top:11px}
+.switch{padding:4px;border-radius:10px;background:#eef2ee}
+.switch button{flex:1;color:var(--dim);border-radius:7px;padding:7px 3px;font-size:13px}
+.switch button[aria-pressed=true]{background:white;color:var(--green);box-shadow:0 1px 4px #1d34261f}
+#oneWrap{margin-top:13px}
+.flex{justify-content:space-between;gap:10px;flex-wrap:wrap}
+label .flex:first-child{display:flex}
+#rawWrap>.flex{margin-top:8px}
+.results{min-width:0;position:sticky;top:14px}
+.results>*+*{margin-top:15px}
+.summary{position:relative;isolation:isolate;overflow:hidden;min-height:227px;border-radius:17px;padding:25px 27px;background:linear-gradient(113deg,#142f2c,#163f38);color:#fff}
+.summary:before{position:absolute;content:"";width:340px;height:180px;background:repeating-linear-gradient(105deg,transparent 0 12px,#bcf8d40f 12px 13px);top:-67px;right:-42px;transform:rotate(18deg);z-index:-1;mask-image:linear-gradient(to right,transparent,#000 80%)}
+.headline{display:flex;justify-content:space-between;align-items:start;gap:15px;flex-wrap:wrap}
+.summary p{font-size:13px;color:#c6dbd3;margin-top:7px;max-width:94%;line-height:1.65}
+.summary h2{font-size:clamp(23px,2vw,29px);font-weight:650;color:#fff;line-height:1.25;margin-top:9px;letter-spacing:-.5px}
+.summary .id{display:flex;align-items:center;gap:9px;color:#d7ece1;font:500 13px/1.36 var(--mono);overflow-wrap:anywhere}
+.headline>div,.price-grid>div{min-width:0}
+.summary .status{font-size:13px;display:inline-flex;align-items:center;gap:8px;padding:5px 11px;color:#ffc799;background:#f4a4681a;border:1px solid #ffc99f55;border-radius:9px;font-weight:600}
+.summary .status::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor}
+.summary[data-kind=aligned] .status{color:#aff2c6;border-color:#aff2c663;background:#aff2c619}
+.summary[data-kind=gap] .status,.summary[data-kind=input] .status{color:#f5e6aa;background:#ffe8ad19;border-color:#ffe8ad55}
+.price-grid{margin:19px 0 0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-top:1px solid #c0dece3d;padding-top:16px}
+.price-grid>div{border-right:1px solid #c0dece3d;padding:0 16px}
+.price-grid>div:first-child{padding-left:0}
+.price-grid>div:last-child{border-right:none;padding-right:0}
+.price-grid dt{color:#cde2d9;font-size:13px}
+.price-grid dd{display:flex;align-items:baseline;gap:7px;flex-wrap:wrap;font-size:clamp(22px,2.45vw,33px);line-height:1.2;letter-spacing:-.9px;font-weight:600;margin-top:5px;overflow-wrap:anywhere}
+.price-grid dd small{font-size:12px;font-weight:400;letter-spacing:.1px;color:#b2cdc3}
+.price-grid .bad{color:var(--sun)}
+.price-grid .good{color:#bcf0cd}
+.card h2{font-size:17px}
+.card .hint{font-size:13px;margin-top:9px}
+.callout,.reason{align-items:start;gap:11px;margin-top:14px}
+.callout{border:1px solid #f8dcc5;border-radius:10px;background:#fff6ed;padding:13px 16px;color:#754124}
+.callout p,.reason p{font-size:14px;line-height:1.7;color:inherit;overflow-wrap:anywhere}
+.reason{color:var(--shade)}
+.callout b,.reason b{font-weight:650}
+.mark{height:22px;min-width:22px;text-align:center;font:bold 13px/22px var(--mono);color:var(--green);background:var(--sage);border-radius:50%}
+.callout .mark{background:#f7dbbf;color:#87411a}
+.smallbtn{color:var(--green);border:1px solid #ccdcd2;border-radius:9px;font-size:13px;padding:7px 12px;background:#f8fbf7}
+.tableClip{overflow:auto;margin-top:13px}
+table{border-collapse:collapse;width:100%;font-size:14px;text-align:left;line-height:1.42}
+th,td{padding:10px 11px;border-bottom:1px solid #eaf0ea}
+th{padding-top:8px;padding-bottom:8px;color:#60746e;font-weight:500;font-size:12px;background:#f4f6f4}
+th:first-child{border-radius:8px 0 0 0}
+th:last-child{border-radius:0 8px 0 0}
+td:nth-child(1),td:nth-child(2){font-family:var(--mono);max-width:185px;overflow-wrap:anywhere}
+td:last-child{font-size:13px}
+td:nth-child(2){text-align:left}
+tr.focus-row td{background:#fff6ee;font-weight:600;color:#8d401e}
+tr.focus-row.ok td{background:#edfaf2;color:#115748}
+tr.focus-row td:first-child{box-shadow:inset 3px 0 var(--orange)}
+tr.focus-row.ok td:first-child{box-shadow:inset 3px 0 #338867}
+.path{font:12px/1.5 var(--mono);color:#567168;max-width:18em;overflow-wrap:anywhere}
+#exportRow{gap:10px;justify-content:flex-end;flex-wrap:wrap}
+#disclaimer{text-align:right}
+footer{border-top:1px solid #d8e2da;font-size:12px;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:19px 0 27px;color:#546c67}
+footer.wrap{margin-top:32px}
+footer span:first-child{font:600 12px var(--mono);letter-spacing:1.4px}
+#toast{position:fixed;z-index:3;max-width:93%;bottom:20px;left:50%;transform:translateX(-50%);background:#112f2a;color:white;padding:12px 21px;border-radius:11px;box-shadow:0 12px 30px #15241e22;font-size:14px}
+#toast:empty{display:none}
+.lab{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.lab article{display:flex;flex-direction:column;gap:14px;align-items:start}
+.lab article h2{font-size:21px}
+.lab article p,.note p{font-size:14px;line-height:1.85}
+.lab article .btn{align-self:stretch}
+.lab article .step{line-height:1.5;padding:5px 10px}
+.lab .badge{display:block;padding:5px 10px;background:#eef4ef;font-size:13px;color:var(--green);border-radius:7px}
+.lab details{max-width:100%;width:100%;margin:0;flex:1}
+.lab code,.pins code{overflow-wrap:anywhere;display:block;font:12px/1.7 var(--mono);color:var(--shade);margin:6px 0 12px}
+.note{margin-top:18px}
+.note p{margin-top:12px}
+.guideLinks{margin-top:12px;gap:24px;flex-wrap:wrap;font-size:14px}
+.pins{margin-top:16px;background:#f4f7f4;border-radius:8px;padding:14px 18px 5px}
+.pins b{font:600 13px var(--mono)}
+#instructions code{display:block;white-space:pre-wrap;background:#f4f7f4;padding:11px 13px;border-radius:10px;width:100%}
+#instructions .step{margin-bottom:4px}
+@media(max-width:1090px){
+ .sheet,.card,.lab article{padding:19px}.workspace{gap:15px;grid-template-columns:minmax(335px,.83fr) minmax(0,1.17fr)}
+ .summary{padding:21px}.price-grid>div{padding:0 10px}.price-grid dd{gap:4px}.tools{justify-content:flex-end}
+ .path,th:nth-child(3){display:none}.intro{flex-wrap:wrap;gap:15px}.head{gap:34px}.extra{gap:15px}
+}
+@media(max-width:850px){
+ .workspace{display:flex;flex-direction:column;gap:15px}
+ .results{display:contents}
+ .summary,.sheet,.results>*{width:100%;margin:0}
+ .summary{order:-1}
+ .lab{grid-template-columns:1fr}
+ .tools{justify-content:flex-start}
+ .head{flex-wrap:wrap;height:auto;gap:13px;padding-top:15px}
+ nav{order:3;width:100%;gap:26px;height:43px}
+ .extra{margin-left:auto}
+ .intro{margin:22px 0 16px}
+ .path,th:nth-child(3){display:table-cell}
+ #disclaimer{text-align:left}
+ #exportRow{justify-content:flex-start}
+ .price-grid dd{font-size:28px}
+}
+@media(max-width:520px){
+ .wrap{width:93%}
+ .brand b{font-size:18px}.brand small{font-size:9px}
+ nav{justify-content:space-between;gap:7px}nav button{font-size:14px}
+ .brand{gap:5px}.brand svg{width:33px}.offline{font-size:12px}
+ .preset label{display:none}.tools{width:100%;gap:8px}
+ .preset{flex:1;min-width:125px}
+ .preset select{width:100%;min-width:0;max-width:none}
+ .btn{font-size:13px;padding:9px 11px}.tabline{gap:8px}
+ .summary,.sheet,.card,.lab article{border-radius:14px;padding:16px}
+ .price-grid{padding-top:13px;margin-top:14px}
+ .price-grid dt{font-size:12px}
+ .price-grid dd{font-size:clamp(18px,5vw,23px);display:block;letter-spacing:-.5px}
+ .price-grid dd small{display:block;margin-top:3px;font-size:11px}
+ .summary .status{padding:4px 8px;font-size:12px}
+ .headline{gap:7px}.summary h2{font-size:21px}
+ .summary p{max-width:100%;font-size:13px}
+ .fields{gap:10px 8px}
+ input,select{font-size:14px;padding-left:7px;padding-right:5px}
+ .path,th:nth-child(3){display:none}
+ td,th{padding:9px 7px}
+ .reason p,.callout p{font-size:13px}
+ .callout{padding:10px}
+ #exportRow{gap:7px}
+}
+@media(max-width:365px){.offline{display:none}.price-grid>div{padding:0 6px}.tabline h2{font-size:15px}.tools{flex-direction:column;align-items:stretch}.summary .status{font-size:11px}}
+@media print{
+ @page{size:auto;margin:14mm}
+ body{background:white;font-size:11pt}
+ header,#inputs,.intro,.btn,.smallbtn,#toast,#exportRow,footer,#disclaimer{display:none!important}
+ .workspace,.results{display:block;position:static}
+ .summary{background:white;color:black;border:1px solid #999}
+ .summary *{color:#111!important}
+ .card,.summary{break-inside:avoid;margin-top:16px}
+ .path,th:nth-child(3){display:table-cell}
+ .tableClip{overflow:visible}
+ .wrap{width:100%}
+}
+</style>
+</head>
+<body>
+<header><div class="wrap head">
+ <div class="brand"><svg width="38" height="38" viewBox="0 0 40 40" aria-hidden="true">
+ <path fill="#ee703e" d="M5 6h17l14 14-7 7L5 6Z"/><path fill="#12554a" d="M4 10h14l16 16-10 10L4 16Z"/><circle fill="white" cx="11" cy="15" r="2.1"/></svg>
+ <div><b data-en="Price Replay">价签回放</b><small data-en="VARIANT CHECK">PRICE REPLAY</small></div></div>
+ <nav><button data-page="desk" aria-current="page" data-en="Price check">核价台</button><button data-page="evidence" data-en="Evidence lab">证据回放</button><button data-page="guide" data-en="Guide">用法</button></nav>
+ <div class="extra"><span class="offline"><i></i><span data-en="Offline">本机离线</span></span><button id="lang" lang="en">EN</button></div>
+</div></header>
+<main class="wrap">
+<div id="desk" class="page">
+ <div class="intro">
+ <div><h1 data-en="Check a product variant">核对单个商品规格</h1><p data-en="Compare the catalog, the selected price and the offer in the page markup.">对照商品源、买家所选规格和网页结构化报价。</p></div>
+ <div class="tools"><div class="preset"><label for="example" data-en="Try a case">载入示例</label><select id="example"></select></div>
+ <button class="btn primary" id="new"><span class="plus" aria-hidden="true">＋</span><span data-en="New check">填写我的商品</span></button></div>
+ </div>
+ <div class="workspace">
+ <div class="sheet" id="inputs">
+ <div class="tabline"><span class="step" aria-hidden="true">01</span><h2 data-en="Catalog row">商品源</h2><span class="flag" id="sourceLabel"></span></div>
+ <div class="fields">
+  <label class="span2"><span data-en="Target SKU">目标规格编号 SKU</span><input id="sku" maxlength="160" placeholder="PINE-06" autocomplete="off"></label>
+  <label><span data-en="Lot size">一套件数</span><input id="quantity" inputmode="numeric" placeholder="6" autocomplete="off"></label>
+  <label><span data-en="Currency">币种</span><select id="currency" class="currency"></select></label>
+  <label><span data-en="Lot price">整套原价</span><input id="price" placeholder="108.00" inputmode="decimal" autocomplete="off"></label>
+  <label><span data-en="Sale · optional">整套促销价</span><input id="sale" inputmode="decimal" autocomplete="off" placeholder="—"></label>
+  <label class="full"><span data-en="Time of observation · include Z or an offset">核对时刻 · 带时区</span><input id="at" class="clock" placeholder="2026-11-11T20:05:00+08:00" spellcheck="false" autocomplete="off"></label>
+ </div>
+ <details id="schedule"><summary><span data-en="Promotion window">促销起止时间</span><small id="activeLabel"></small></summary>
+  <label class="wide"><span data-en="Start · included">开始时刻 · 包含</span><input id="start" class="clock" placeholder="2026-11-11T20:00+08:00" spellcheck="false" autocomplete="off"></label>
+  <label class="wide"><span data-en="End · excluded">结束时刻 · 不包含</span><input id="end" class="clock" placeholder="2026-11-12T00:00+08:00" spellcheck="false" autocomplete="off"></label>
+  <p class="hint" data-en="Leave both times empty for a sale with no time restriction.">若促销价不分时段，起止时间都留空。</p>
+ </details>
+ <div class="divider"></div>
+ <div class="tabline"><span class="step" aria-hidden="true">02</span><h2 data-en="Buyer view">买家看到的价格</h2><button id="same" class="link" data-en="Copy SKU &amp; lot">沿用规格和件数</button></div>
+ <div class="fields">
+  <label class="span2"><span data-en="Selected SKU">实际选中的 SKU</span><input id="pageSku" maxlength="160" autocomplete="off" placeholder="PINE-06"></label>
+  <label><span data-en="Units">实际件数</span><input id="pageUnits" inputmode="numeric" placeholder="6" autocomplete="off"></label>
+  <label><span data-en="Currency">币种</span><select id="pageCurrency" class="currency"></select></label>
+  <label><span data-en="Display price">展示金额</span><input id="pageAmount" inputmode="decimal" autocomplete="off" placeholder="89.40"></label>
+  <label><span data-en="Basis">计价方式</span><select id="basis"><option value="total" data-en="Lot">整套价</option><option value="unit" data-en="Each">单件价</option></select></label>
+ </div>
+ <div class="divider"></div>
+ <div class="tabline"><span class="step" aria-hidden="true">03</span><h2 data-en="Structured offer">结构化报价</h2><button class="link" id="pasteGuide" data-en="Where is it?">去哪里找？</button></div>
+ <div class="switch"><button id="rawMode" aria-pressed="true" data-en="Paste JSON-LD">粘贴 JSON-LD</button><button id="oneMode" aria-pressed="false" data-en="Type one offer">手填一条报价</button></div>
+ <div id="rawWrap">
+  <label class="wide"><span class="flex"><span data-en="Product or Offer">商品或报价片段</span><span class="aside" data-en="Max 1M characters">限 100 万字符</span></span>
+   <textarea id="raw" rows="6" spellcheck="false" autocomplete="off" placeholder='{"@type":"Product","sku":"PINE-06","offers":{"@type":"Offer","price":"108.00","priceCurrency":"CNY"}}'></textarea></label>
+  <div class="flex"><button class="link" id="openFile" data-en="Open JSON / TXT">选择 JSON 或 TXT</button><input type="file" id="file" hidden accept=".json,.txt,.jsonld"><button class="link" id="format" data-en="Format">整理缩进</button></div>
+ </div>
+ <div class="fields" id="oneWrap" hidden>
+  <label class="full"><span data-en="Offer SKU">报价所属 SKU</span><input id="offerSku" maxlength="160" placeholder="PINE-06" autocomplete="off"></label>
+  <label><span data-en="Currency">币种</span><select id="offerCurrency" class="currency"></select></label>
+  <label class="span2"><span data-en="Offer price · full lot">报价金额 · 整套</span><input id="offerAmount" inputmode="decimal" autocomplete="off" placeholder="108.00"></label>
+ </div>
+ <p class="hint" data-en="Use product fields only. Do not paste customer details, payment data or login information.">只填商品字段，勿粘贴客户资料、支付信息或登录凭据。</p>
+ </div>
+ <div class="results" id="results">
+ <div class="summary" id="summary" aria-live="polite" aria-atomic="true"></div>
+ <div class="card" id="observations"></div>
+ <div class="card" id="offersCard"></div>
+ <div id="exportRow"><button id="copy" class="btn" data-en="Copy summary">复制摘要</button><button id="download" class="btn primary" data-en="Save report">下载核价单</button><button class="btn" id="print" data-en="Print">打印</button></div>
+ <p id="disclaimer" class="hint" data-en="Results cover the supplied snapshot only. No website is scanned and no product is edited.">结果仅针对当前输入。工具不访问店铺，不修改商品。</p>
+ </div>
+ </div>
+</div>
+<div class="page" id="evidence" hidden>
+ <div class="intro"><div><h1 data-en="Three verified searches, three decisions">三次查询，三种判断</h1>
+ <p data-en="All three receipts check out. Only one contains the observed offer for the target SKU.">三份回执都通过校验，只有一份包含目标规格的现场报价。</p></div></div>
+ <div class="lab" id="proofCards"></div>
+ <section class="card note"><h2 data-en="What can a receipt establish?">回执能证明什么？</h2>
+ <p data-en="Each receipt records a search of the same synthetic Knolo image. It binds returned passages to the pinned bytes. The selected SKU, price and time still need a separate check.">三次查询共用同一份模拟知识包。回执可以核对查询和返回片段是否匹配指定文件。商品编号、价格和时间仍需另行判断。</p>
+ <p data-en="These are saved build results. To verify locally, run npm ci --ignore-scripts and npm run verify in the accompanying source project. Custom inputs never receive these example receipts.">此页展示生成时保存的结果。在配套源代码目录依次运行 npm ci --ignore-scripts 和 npm run verify 可复核。你自己填入的数据与示例回执相互独立。</p>
+ <div class="pins" id="pins"></div>
+ </section>
+</div>
+<div class="page" id="guide" hidden>
+ <div class="intro"><div><h1 data-en="How to check a price">一次核价怎么做</h1><p data-en="Use observations for one SKU, one market and one point in time.">每次只核对一个规格、一个销售地区和同一时刻。</p></div>
+ <button class="btn primary" id="back" data-en="Return to check">回到核价台</button></div>
+ <div id="instructions" class="lab"></div>
+ <article class="card note"><h2 data-en="Limits and privacy">使用边界与隐私</h2>
+ <p data-en="No account, network requests, cookies, analytics or local storage. Reloading resets the example. Reports include the SKU and amounts. Check them before sharing.">无需登录。页面不发网络请求，不保存输入，不用 Cookie 或统计脚本。刷新页面会恢复示例。核价单含商品编号与金额，请自行确认后再分享。</p>
+ <p data-en="The tool reads a narrow subset of Schema.org Product, ProductGroup, Offer and local @id references. It never follows URLs or interprets page scripts. It does not evaluate shipping, tax, eligibility, region rules, currency conversion, reviews, discounts at checkout or platform policies.">仅识别 Schema.org 的部分 Product、ProductGroup、Offer 及同段数据中的 @id 引用。工具不会跟随链接或执行脚本。运费、税费、资格、地区限制、汇率、评价、结账优惠与平台审核均不在核对范围内。</p>
+ <p data-en="Use explicit SKU strings and plain decimal amounts. One Offer amount must refer to the same lot as the catalog. The comparison assumes all entries are for the same market and instant. UTC offsets are mandatory. The end of a promotion is excluded for this model.">编号须用文本，金额用十进制数字。报价须对应商品源中同一套商品，假设所有记录指向同一市场与时刻。时间须附时区。本工具采用包含开始、不包含结束的促销区间。</p>
+ <p data-en="External references open only when you click.">点开以下资料才会访问外部网站。</p>
+ <div class="guideLinks">
+ <a href="https://support.google.com/merchants/answer/12159029" target="_blank" rel="noreferrer noopener" data-en="Google · Price differences ↗">Google · 商品价格不匹配 ↗</a>
+ <a href="https://developers.google.com/search/docs/appearance/structured-data/product-variants" target="_blank" rel="noreferrer noopener" data-en="Google · Product variants ↗">Google · 多规格商品 ↗</a>
+ </div></article>
+</div>
+</main>
+<footer class="wrap"><span>PRICE REPLAY　/　1.0</span><span data-en="Local check · No store connection">本机核对 · 未连接任何店铺</span></footer>
+<div id="toast" role="status"></div>
+<script>(() => {
+"use strict";
+const proofData={"pin":{"sha256":"848e9587db7c22123f537b40e91a52bc88e6c61733c2bb7c3ae8e6c128096bd7","stateRoot":"sha256-9abc784ce63011e98308c4d2c6d229f8ffb4f98aee9ec1da3e8c3414d992d328"},"examples":{"shortcut":{"query":"\"sample price only\"","receiptId":"qr_38293211836843d1b5d8251d","sources":["shelf/01-feed.md","shelf/02-display.md","shelf/03-sea.md"],"digest":"sha256-6dd3aec6d6567284718c22f2a7489981699794685aecc328da9d6ffe5afe4085"},"observed":{"query":"\"captured shelf labels\"","receiptId":"qr_2e7893a9017041eab917e414","sources":["shelf/01-feed.md","shelf/02-display.md","shelf/03-sea.md","shelf/04-single.md","shelf/05-selected.md"],"digest":"sha256-edb60588d87e026e01ca8fc4e8bd97742fa0817322185a197dd63d77e117816e"},"proposed":{"query":"\"proposed shelf labels\"","receiptId":"qr_fe9be359ddb844f7bb38078e","sources":["shelf/01-feed.md","shelf/02-display.md","shelf/03-sea.md","shelf/04-single.md","shelf/06-revision.md"],"digest":"sha256-eb0ed8701b87508769ec3a67939770a751565039041aaa79b61c748b94c8ba5b"}}};
+/** Local, narrow price comparison. This module has no browser, clock, I/O or Knolo dependency. */
+const currencies = Object.freeze({
+  CNY: 2, USD: 2, EUR: 2, GBP: 2, HKD: 2, AUD: 2, SGD: 2, CAD: 2, NZD: 2,
+  CHF: 2, MYR: 2, THB: 2, INR: 2, MXN: 2, BRL: 2, JPY: 0, KRW: 0,
+});
+const string = x => typeof x === 'string' ? x.trim() : '';
+const items = x => x == null ? [] : Array.isArray(x) ? x : [x];
+const isRecord = x => !!x && typeof x === 'object' && !Array.isArray(x);
+const isType = (o,t) => items(o?.['@type']).some(x =>
+  typeof x === 'string' && x.replace(/^https?:\/\/schema\.org\//, '') === t);
+const ccy = x => string(x).toUpperCase();
+function fail(code, field) {
+  throw Object.assign(new Error(code + ': ' + field), {code,field});
+}
+function exponent(currency) {
+  if (!Object.hasOwn(currencies, currency)) fail('currency', 'currency');
+  return currencies[currency];
+}
+function skuOf(v) {
+  const sku=string(v);
+  if (!sku || sku.length>160 || /[\x00-\x1F\x7F\u202a-\u202e\u2066-\u2069]/u.test(sku)) return '';
+  return sku;
+}
+function count(value, field) {
+  const x=String(value??'').trim();
+  if (!/^[1-9]\d{0,5}$/.test(x)) fail('quantity',field);
+  return Number(x);
+}
+/** Convert typed decimal text to minor units. No rounding, symbol stripping or FX. */
+function minor(value,currency,field='price') {
+  const digits=exponent(currency);
+  if (typeof value!=='string' && typeof value!=='number') fail('money',field);
+  const match=/^(\d{1,12})(?:\.(\d{1,8}))?$/.exec(String(value).trim());
+  if (!match || /[1-9]/.test((match[2] || '').slice(digits))) fail('money',field);
+  const n=BigInt(match[1]+(match[2]||'').slice(0,digits).padEnd(digits,'0'));
+  if (n<=0n) fail('money',field);
+  return n;
+}
+function decimal(n,currency) {
+  const d=exponent(currency), raw=BigInt(n).toString().padStart(d+1,'0');
+  return !d ? raw : raw.slice(0,-d)+'.'+raw.slice(-d);
+}
+/** Explicit offsets only. Reject normalized dates such as February 31. */
+function instant(value,field='at') {
+  const m=/^(\d{4})-(\d\d)-(\d\d)T(\d\d):(\d\d)(?::(\d\d)(?:\.(\d{1,3}))?)?(Z|([+-])(\d\d):?(\d\d))$/.exec(string(value));
+  if(!m) fail('clock',field);
+  const [y,mo,d,h,mi,sec,ms]=[+m[1],+m[2],+m[3],+m[4],+m[5],+(m[6]||0),Number((m[7]||'').padEnd(3,'0'))];
+  const offset=m[8]==='Z'?0:(m[9]==='-'?-1:1)*(Number(m[10])*60+Number(m[11]));
+  if(y<1000 || mo<1 || mo>12 || d<1 || d>new Date(Date.UTC(y,mo,0)).getUTCDate() ||
+     h>23 || mi>59 || sec>59 || Math.abs(offset)>840 || +m[11]>59 || /^-00:?00$/.test(m[8])) fail('clock',field);
+  return Date.UTC(y,mo-1,d,h,mi,sec,ms)-offset*60000;
+}
+const MAXTEXT=1_000_000;
+function parseMarkup(value) {
+  if (typeof value!=='string') {
+    if (!isRecord(value) && !Array.isArray(value)) fail('markup','markup');
+    return value;
+  }
+  const t=value.trim();
+  if(t.length>MAXTEXT) fail('size','markup');
+  if(!t) return [];
+  // Accept raw JSON or one or more JSON-LD blocks. Never insert or execute pasted HTML.
+  let parts=[t];
+  if(t.startsWith('<')){
+    parts=[];
+    for(const m of t.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script\s*>/gi)){
+      if (/\btype\s*=\s*(?:"application\/ld\+json"|'application\/ld\+json'|application\/ld\+json(?=\s|$))/i.test(m[1])) parts.push(m[2]);
+      if(parts.length>100) fail('size','markup');
+    }
+    if(!parts.length) fail('markup','markup');
+  }
+  try {
+    // Preserve JSON decimal lexemes, including identifiers explicitly encoded as numbers.
+    const decoded=parts.map(text=>JSON.parse(text, (k,v,ctx)=>
+      typeof v==='number' && ['price','minValue','maxValue','value'].includes(k) && ctx?.source ? ctx.source : v));
+    if (decoded.some(d=>!isRecord(d)&&!Array.isArray(d))) fail('markup','markup');
+    return decoded.length===1?decoded[0]:decoded;
+  } catch {fail('markup','markup');}
+}
+const childProps=['@graph','hasVariant','offers','itemOffered','mainEntity','isVariantOf','itemListElement','item'];
+/**
+ * Index only nodes and in-document @id references. Never infer identity from
+ * order, a shared product group, a number that happens to match or a URL.
+ */
+function offersOf(markup) {
+  const records=[], refs=new Map(), seen=new Set();
+  const walk=(obj,pos,depth=0)=>{
+    if(depth>32 || records.length>3000) fail('size','markup');
+    if (Array.isArray(obj)) {
+      if(obj.length>3000) fail('size','markup');
+      obj.forEach((o,i)=>walk(o,pos+'['+i+']',depth+1)); return;
+    }
+    if(!isRecord(obj)||seen.has(obj))return;
+    seen.add(obj); records.push({obj,pos});
+    const id=string(obj['@id']);
+    if(id && Object.keys(obj).some(k=>k!=='@id' && k!=='@type')){
+      if(refs.has(id) && refs.get(id)!==obj) fail('reference','markup');
+      refs.set(id,obj);
+    }
+    for(const key of childProps)if(Object.hasOwn(obj,key))walk(obj[key],pos+'.'+key,depth+1);
+  };
+  walk(parseMarkup(markup),'$');
+  const resolve=o=>refs.get(string(o?.['@id'])) || o;
+  const locations=new Map(records.map(r=>[r.obj,r.pos]));
+  const parentOf=new Map();
+  for(const {obj} of records){
+    if(!isType(obj,'Product'))continue;
+    for(const node of items(obj.offers)){
+      const target=resolve(node);
+      if(!isRecord(target))continue;
+      if(!parentOf.has(target))parentOf.set(target,new Set());
+      if(skuOf(obj.sku))parentOf.get(target).add(skuOf(obj.sku));
+    }
+  }
+  for(const {obj} of records){
+    if(isType(obj,'Offer') && resolve(obj)===obj && !parentOf.has(obj)) parentOf.set(obj,new Set());
+  }
+  const offers=[];
+  for(const [o,parents] of parentOf){
+    const ids=new Set(parents);
+    for(const node of [o,...items(o.itemOffered).map(resolve)]) if(skuOf(node?.sku)) ids.add(skuOf(node.sku));
+    const sku=ids.size===1?[...ids][0]:'';
+    const currency=ccy(o.priceCurrency);
+    let amount=null, issue='';
+    if(ids.size>1) issue='identityConflict';
+    else if(!sku) issue='unknownSku';
+    else if(!isType(o,'Offer')) issue='offerType';
+    else if(o.eligibleQuantity!=null || o.priceSpecification!=null && o.price==null) issue='complexOffer';
+    else if(o.priceValidUntil!=null || o.validFrom!=null || o.validThrough!=null || o.eligibleRegion!=null || o.ineligibleRegion!=null) issue='conditionalOffer';
+    try {amount=decimal(minor(o.price,currency,'offer'),currency);}
+    catch {if(!issue)issue='offerPrice';}
+    offers.push({path:locations.get(o),sku,ids:[...ids].sort(),currency,amount,issue});
+  }
+  return offers;
+}
+function audit(doc) {
+  if(!isRecord(doc))fail('input','document');
+  const target=skuOf(doc.sku), units=count(doc.quantity,'quantity'), currency=ccy(doc.currency);
+  if(!target)fail('sku','sku');
+  const base=minor(doc.price,currency,'price'), at=instant(doc.at);
+  const hasSale=doc.sale!=null && String(doc.sale).trim()!=='';
+  const windowed=!!(string(doc.start)||string(doc.end));
+  const sale=hasSale ? minor(doc.sale,currency,'sale') : null;
+  if(hasSale && sale>=base)fail('sale','sale');
+  if(windowed && !hasSale)fail('sale','sale');
+  let active=hasSale;
+  if(windowed){
+    const start=instant(doc.start,'start'),end=instant(doc.end,'end');
+    if (start>=end)fail('interval','end');
+    active=start<=at && at<end;
+  }
+  const expected=active?sale:base;
+  const norm=n=>decimal(n,currency);
+  const findings=[];
+  const add=(code,severity,source)=>findings.push({code,severity,source});
+  const visible=doc.visible||{};
+  let shown=null;
+  if(!skuOf(visible.sku)) add('pageMissing','gap','page');
+  else if(skuOf(visible.sku)!==target) add('pageSku','mismatch','page');
+  else if(ccy(visible.currency)!==currency) add(visible.currency?'pageCurrency':'pageMissing',visible.currency?'mismatch':'gap','page');
+  else if(!['unit','total'].includes(visible.basis)) add('pageBasis','gap','page');
+  else if(count(visible.units,'visible.units')!==units) add('pageQuantity','mismatch','page');
+  else if(visible.amount==null || String(visible.amount).trim()==='') add('pageMissing','gap','page');
+  else {
+    const multiplier=visible.basis==='unit'?BigInt(units):1n;
+    const value=minor(visible.amount,currency,'visible.amount')*multiplier;
+    shown=norm(value);
+    if(value!==expected)add('pagePrice','mismatch','page');
+    if(multiplier>1n)add('unitOnly','gap','page');
+  }
+  const offers=offersOf(doc.markup??[]);
+  const relevant=offers.filter(o=>o.ids.includes(target));
+  const good=relevant.filter(o=>!o.issue);
+  const siblings=offers.filter(o=>!o.issue && o.sku!==target && o.currency===currency && o.amount===norm(expected));
+  let linked=null;
+  if(!relevant.length)add(offers.length?'noExact':'noOffers','gap','schema');
+  else if(relevant.some(o=>o.issue)) {
+    for(const reason of [...new Set(relevant.map(o=>o.issue).filter(Boolean))].sort()) add(reason,'gap','schema');
+  } else if(new Set(good.map(o=>o.currency+' '+o.amount)).size!==1)add('ambiguous','gap','schema');
+  else if(good[0].currency!==currency) add('offerCurrency','mismatch','schema');
+  else {
+    linked=good[0].amount;
+    if(linked!==norm(expected))add('offerMismatch','mismatch','schema');
+  }
+  if(siblings.length && linked!==norm(expected))add('sibling','note','schema');
+  if(offers.some(o=>o.issue==='unknownSku'))add('unlinked','note','schema');
+  if(active && base!==expected && linked===norm(base))add('baseStillShown','note','schema');
+  const status=findings.some(f=>f.severity==='mismatch')?'mismatch':findings.some(f=>f.severity==='gap')?'gap':'aligned';
+  return {status,sku:target,units,currency,at:new Date(at).toISOString(),active,base:norm(base),
+    expected:norm(expected),shown,linked,offers,findings,related:relevant.map(o=>o.path),
+    siblingSkus:[...new Set(siblings.map(o=>o.sku))].sort()};
+}
+
+/** Original synthetic captures. Prices are total amounts for the specified lot. */
+const group={
+  '@context':'https://schema.org',
+  '@type':'ProductGroup',
+  name:'Studio pigment sets',
+  productGroupID:'STUDIO',
+  hasVariant:[
+    {'@type':'Product',sku:'SEA-06',name:'Sea • six jars',
+      offers:{'@type':'Offer',price:'89.40',priceCurrency:'CNY'}},
+    {'@type':'Product',sku:'PINE-01',name:'Pine • one jar',
+      offers:{'@type':'Offer',price:'18.00',priceCurrency:'CNY'}},
+    {'@type':'Product',sku:'PINE-06',name:'Pine • six jars',
+      offers:{'@type':'Offer',price:'108.00',priceCurrency:'CNY'}},
+  ]
+};
+const baseCase={
+  sku:'PINE-06',quantity:6,currency:'CNY',price:'108.00',sale:'89.40',
+  start:'2026-11-11T20:00:00+08:00',end:'2026-11-12T00:00:00+08:00',at:'2026-11-11T12:05:00Z',
+  visible:{sku:'PINE-06',units:6,currency:'CNY',amount:'89.40',basis:'total'},
+  markup:group,
+};
+const scenarios=['collision','repair','orphan','ambiguous','unit','preSale','switch'];
+function example(name='collision') {
+  const d=structuredClone(baseCase);
+  const target=d.markup.hasVariant[2];
+  switch(name){
+    case 'collision': break;
+    case 'repair':target.offers.price='89.40';break;
+    case 'orphan':delete target.sku;break;
+    case 'ambiguous':target.offers=[target.offers,{...target.offers,price:'89.40'}];break;
+    case 'unit':target.offers.price='89.40';d.visible.amount='14.90';d.visible.basis='unit';break;
+    case 'preSale':d.at='2026-11-11T11:59:00Z';d.visible.amount='108.00';break;
+    case 'switch':target.offers.price='89.40';d.visible.sku='SEA-06';break;
+    default: throw new RangeError('Unknown capture');
+  }
+  return d;
+}
+
+'use strict';
+const id=x=>document.getElementById(x);
+const all=x=>[...document.querySelectorAll(x)];
+const labels=all('[data-en]').map(e=>[e,e.textContent,e.dataset.en]);
+let english=false,current='collision',inputMode='raw',last=null,timer=null,restore=null;
+const L=(cn,en)=>english?en:cn;
+const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const val=k=>id(k).value.trim();
+const put=(k,x)=>{id(k).value=x??''};
+const F=(k,cn,en)=>k+' · '+L(cn,en);
+const fixed={shortcut:'shortcut',observed:'collision',proposed:'repair'};
+const exampleList=()=>({
+ collision:L('相同价格，不同规格','Same price, wrong SKU'),
+ repair:L('模拟改过的报价','Proposed revision'),
+ shortcut:L('只拿到相邻规格','Sibling alone'),
+ orphan:L('缺少规格编号','Missing SKU'),
+ ambiguous:L('同一规格两种价格','Conflicting offers'),
+ unit:L('页面只显示单价','Per-unit display'),
+ preSale:L('促销尚未开始','Before the sale'),
+ switch:L('买家选错规格','Wrong selection'),
+ own:L('我的输入','My inputs')
+});
+function toast(s){clearTimeout(timer);id('toast').textContent=s;timer=setTimeout(()=>id('toast').textContent='',3300)}
+function page(which,focus=false){
+  for(const x of all('.page'))x.hidden=x.id!==which;
+  for(const b of all('[data-page]'))if(b.dataset.page===which)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');
+  window.scrollTo({top:0});
+  if(focus){const h=id(which).querySelector('h1');h.tabIndex=-1;h.focus({preventScroll:true})}
+}
+function exampleData(name){
+  if(name==='shortcut'){
+    const d=example();d.markup.hasVariant=d.markup.hasVariant.slice(0,1);return d;
+  }
+  return example(name);
+}
+function presetList(){
+  const choose=id('example');
+  choose.replaceChildren();
+  for(const [k,text] of Object.entries(exampleList())){
+    const opt=new Option(text,k);opt.disabled=k==='own';choose.add(opt);
+  }
+  put('example',current);
+}
+function remember(){
+  const own=current==='own';
+  const msg=own?L('手动输入','Your data'):current==='repair'?L('模拟修正','Proposed'):L('模拟数据','Example');
+  id('sourceLabel').className='flag'+(own?' own':'');
+  id('sourceLabel').textContent=msg;
+  put('example',current);
+}
+function mode(which){
+  inputMode=which;id('rawWrap').hidden=which!=='raw';id('oneWrap').hidden=which!=='one';
+  id('rawMode').setAttribute('aria-pressed',String(which==='raw'));
+  id('oneMode').setAttribute('aria-pressed',String(which==='one'));
+}
+function fill(d,name){
+  for(const k of ['sku','quantity','currency','price','sale','at','start','end'])put(k,d[k]);
+  for(const [k,p] of Object.entries({pageSku:'sku',pageUnits:'units',pageCurrency:'currency',pageAmount:'amount',basis:'basis'}))put(k,d.visible[p]);
+  put('raw',d.markup?JSON.stringify(d.markup,null,2):'');
+  put('offerSku','');put('offerAmount','');put('offerCurrency',d.currency);
+  current=name;restore=null;
+  mode('raw');remember();id('schedule').open=false;
+  render();
+}
+function confirmOverwrite(){
+  return current!=='own'||window.confirm(L('载入后会替换本页输入，是否继续？','Replace your current inputs?'));
+}
+function loadExample(name){
+  if(!confirmOverwrite()){remember();return}
+  fill(exampleData(name),name);
+  page('desk');
+}
+function edit(){
+  current='own';restore=null;remember();render();
+}
+function data(){
+  return {
+    sku:val('sku'),quantity:val('quantity'),currency:val('currency'),price:val('price'),sale:val('sale'),
+    at:val('at'),start:val('start'),end:val('end'),
+    visible:{sku:val('pageSku'),units:val('pageUnits'),amount:val('pageAmount'),currency:val('pageCurrency'),basis:val('basis')},
+    markup:inputMode==='raw'?val('raw'):{'@type':'Offer',sku:val('offerSku'),price:val('offerAmount'),priceCurrency:val('offerCurrency')},
+  };
+}
+const fieldIds={'visible.amount':'pageAmount','visible.units':'pageUnits',markup:'raw'};
+const fieldNames=()=>({
+ sku:L('目标规格编号','Target SKU'),quantity:L('一套件数','Lot size'),price:L('整套原价','Lot price'),
+ sale:L('整套促销价','Sale price'),at:L('核对时刻','Capture time'),start:L('促销开始','Start time'),end:L('促销结束','End time'),
+ pageAmount:L('展示金额','Displayed price'),pageUnits:L('实际件数','Displayed units'),raw:'JSON-LD'
+});
+const errors=()=>({
+ money:L('请填大于零的数字，不带货币符号。不能有超出币种精度的金额。','Use a positive decimal amount with the correct number of fractional digits and no currency sign.'),
+ quantity:L('请填 1 至 999999 之间的整数。','Use a whole number between 1 and 999999.'),
+ sku:L('请填写商品编号，保留前导零并区分大小写。','Enter a case-sensitive SKU, including any leading zeros.'),
+ sale:L('促销价应低于原价。设置促销时段时需填写促销价。','A sale requires a price lower than the regular price.'),
+ clock:L('请填写有效日期和时区，例如 2026-11-11T20:05+08:00。','Use a valid time with a UTC offset, such as 2026-11-11T20:05+08:00.'),
+ interval:L('结束时刻应晚于开始时刻。','End must come after start.'),
+ size:L('片段过大或嵌套过深。请只留下当前商品及其报价。','Too large or deeply nested. Keep only the product and its offers.'),
+ reference:L('发现重复定义的 @id。请提供无歧义的记录。','Multiple definitions share an @id. Supply unambiguous records.'),
+ markup:L('请粘贴合法的 JSON-LD 对象、数组或对应 script 标签。也可以改用手填。','Paste a JSON-LD object, array or script block, or enter an offer manually.'),
+ currency:L('请选择受支持的币种。','Choose a supported currency.')
+});
+function texts(r){
+  const currency=r.currency;
+  const m=r.siblingSkus.slice(0,3).join(', ');
+  return {
+    pageMissing:L('补齐买家选中的规格、件数和实际看到的金额。','Fill in the SKU, quantity and price the buyer actually saw.'),
+    pageSku:L('买家选中的 SKU 与商品源不同。请切到同一规格再比较。','The selected SKU differs from the catalog row. Compare the same variant.'),
+    pageCurrency:L('展示金额的币种与商品源不同。先确认销售地区，不直接换汇。','The displayed currency differs. Check the market before comparing.'),
+    pageQuantity:L('展示件数与商品源不同。请核实包装或起订量。','The displayed quantity differs from the catalog lot. Check pack size or minimum order.'),
+    pagePrice:L('页面总价与当前商品源金额不同。对照所选规格及活动时间，保留原始页面记录。','The displayed lot total differs. Check the selected variant and promotion window, then retain the capture.'),
+    pageBasis:L('确认展示金额是整套价还是单件价。','Check whether the page shows the lot or unit price.'),
+    unitOnly:L('按件数换算可得 '+r.shown+' '+currency+'，仍须确认买家能否看到整套应付金额。','Multiplying the unit price gives '+r.shown+' '+currency+'. Confirm that the buyer can see a full lot price.'),
+    offerMismatch:L('请在下表定位 '+r.sku+' 对应的 Offer，核实它的价格与实际选中规格。','Check the Offer tied to '+r.sku+' in the table. Confirm the selected variant and its amount.'),
+    offerCurrency:L('结构化报价与商品源币种不同。请确认同一销售地区的报价。','The offer currency differs. Confirm the correct market.'),
+    sibling:L('报价里确实有 '+r.expected+' '+currency+'，但属于 '+m+'。用金额搜索会选错规格。','The amount '+r.expected+' '+currency+' is present for '+m+'. Matching by amount would select the wrong SKU.'),
+    noExact:L('未找到能关联到 '+r.sku+' 的报价。请补充该规格的 Product 或 Offer。','No offer is linked to '+r.sku+'. Include the Product or Offer for that variant.'),
+    noOffers:L('还没有可识别的单一 Offer。请粘贴完整报价片段或手填一条。','No individual Offer was found. Add its markup or enter one manually.'),
+    identityConflict:L('Product、Offer 或 itemOffered 的编号互相冲突，请先理清对应关系。','The SKU assignments conflict across Product, Offer or itemOffered. Resolve identity first.'),
+    unknownSku:L('报价缺少可用的规格编号。','The offer lacks a usable SKU.'),
+    unlinked:L('另有报价未能关联到商品编号，未用于金额核对。','Unidentified offers are listed but excluded from the price comparison.'),
+    conditionalOffer:L('存在地区或时间限制。请人工确认报价在本地区和该时刻有效。','A region or validity rule is present. Confirm eligibility at the specified instant.'),
+    ambiguous:L('同一编号出现多个不同报价，无法仅靠编号确定哪一条适用。','Multiple prices or currencies share that SKU. Identity alone does not resolve them.'),
+    offerType:L('这里是汇总报价或不明确的类型。请提供含独立价格的 Offer。','An aggregate or unclear type cannot establish one price. Provide an individual Offer.'),
+    complexOffer:L('这条报价带有数量条件或复杂计价方式，请确认整套固定价。','Quantity or a pricing specification needs a manual check of the lot total.'),
+    offerPrice:L('报价金额或币种缺失、精度错误，或该币种暂不支持。','The price or currency is missing, unsupported or imprecise.'),
+    baseStillShown:L('报价正好等于原价。可检查促销时区和模板更新时间，当前记录无法确定原因。','The offer equals the regular price. Check sale timing and template refresh. The cause remains unknown.'),
+  };
+}
+function sourceName(){
+  return (current==='own'?L('我的输入','User input'):L('模拟示例','Synthetic sample'))+' · '+
+    (inputMode==='one'?L('单条手填','One typed offer'):'JSON-LD');
+}
+function conclusion(r){
+  const status={mismatch:L('价格或规格不一致','Difference detected'),aligned:L('当前输入一致','Inputs agree'),gap:L('还缺证据','More evidence needed')}[r.status];
+  let title=status,desc='';
+  const set=new Set(r.findings.map(f=>f.code));
+  const diff=(v)=>{
+    const delta=minor(v,r.currency)-minor(r.expected,r.currency);
+    const precise=decimal(delta<0n?-delta:delta,r.currency)+' '+r.currency;
+    return delta>0n?L('高出 '+precise,precise+' higher'):L('低于应报价 '+precise,precise+' lower');
+  };
+  if(set.has('pageSku'))title=L('买家选中了另一款','A different SKU is selected');
+  else if(set.has('offerMismatch'))title=L('网页报价'+diff(r.linked),'Offer is '+diff(r.linked));
+  else if(set.has('pagePrice'))title=L('页面金额'+diff(r.shown),'Display is '+diff(r.shown));
+  else if(set.has('ambiguous'))title=L('同一规格有多个报价','The SKU has conflicting offers');
+  else if(set.has('noExact'))title=L('缺少目标规格的报价','No offer for the selected SKU');
+  else if(r.status==='aligned')title=L('三处金额一致','All three amounts agree');
+  else if(r.status==='gap')title=L('需要补充一项核对依据','Complete the price evidence');
+  const when=r.at.replace('.000Z','Z').replace('T',' ').replace('Z',' UTC');
+  desc=L('按 '+when+' 核对，'+(r.active?'采用促销价':'采用原价')+'。','Checked at '+when+' using the '+(r.active?'sale price.':'regular price.'));
+  return {status,title,desc};
+}
+function displaySummary(r){
+  const top=conclusion(r),s=id('summary');
+  s.dataset.kind=r.status;
+  const metric=(label,amount,cls)=>'<div><dt>'+label+'</dt><dd class="'+cls+'">'+(amount?esc(amount)+' <small>'+r.currency+'</small>':'—')+'</dd></div>';
+  s.innerHTML='<div class="headline"><div class="id">'+esc(r.sku)+'　/　'+r.units+' '+L('件','units')+'</div><span class="status">'+top.status+'</span></div>'+
+    '<h2>'+esc(top.title)+'</h2><p>'+esc(top.desc)+'</p><dl class="price-grid">'+
+    metric(L('商品源应报价','Catalog'),r.expected,'')+
+    metric(val('basis')==='unit'?L('换算总价','Calculated total'):L('页面展示价','Buyer view'),r.shown,r.shown===r.expected?'':'bad')+
+    metric(L('结构化报价','Markup offer'),r.linked,r.linked===r.expected?'good':'bad')+'</dl>';
+}
+function displayNotes(r){
+  const t=texts(r);
+  const rows=r.findings.slice().sort((a,b)=>Number(b.code==='sibling')-Number(a.code==='sibling'));
+  const action=current==='collision'?'<button id="fix" class="smallbtn">'+L('模拟更正一项','Try one change')+' ↗</button>':
+    (restore?'<button id="undo" class="smallbtn">↶ '+L('回到原始报价','See the original')+'</button>':'');
+  const part=(text,em,mark)=>'<div class="'+(em?'callout':'reason')+'"><span class="mark">'+mark+'</span><p>'+esc(text)+'</p></div>';
+  let body='<div class="flex"><h2>'+L('判断依据','What to check')+'</h2>'+action+'</div>';
+  if(r.status==='aligned')body+=part(current==='repair'?L('副本只改了 PINE-06 的报价，从 108.00 调至 89.40。原始记录保留在错价示例中。','The proposed copy changes only PINE-06 from 108.00 to 89.40. The original remains in the first example.'):L('在给定编号、套装件数与时刻下，三处金额和币种相符。请同时核对实际购买流程。','The three amounts and currencies agree for the supplied variant, lot and time. Confirm the actual checkout separately.'),false,'✓');
+  rows.forEach((f,i)=>body+=part(t[f.code]||f.code,i===0&&r.status!=='aligned',f.code==='sibling'?'!':f.severity==='note'?'i':'→'));
+  id('observations').innerHTML=body;
+  if(id('fix'))id('fix').onclick=()=>{
+    fill(example('repair'),'repair');restore=true;render();toast(L('只改动了模拟副本中的报价。','Only the simulated copy changed.'));
+  };
+  if(id('undo'))id('undo').onclick=()=>fill(example(),'collision');
+}
+function displayOffers(r){
+  const shown=r.offers.filter(x=>x.ids.includes(r.sku)),t=texts(r);
+  const rest=r.offers.filter(x=>!x.ids.includes(r.sku));
+  const sorted=[...shown,...rest].slice(0,40);
+  let h='<div class="flex"><h2>'+L('报价明细','Offer evidence')+'</h2><span class="aside">'+
+    L('共 '+r.offers.length+' 条 · 关联 '+shown.length+' 条',r.offers.length+' offers · '+shown.length+' linked')+'</span></div>';
+  if(sorted.length){
+    h+='<div class="tableClip"><table><thead><tr><th>SKU</th><th>'+L('报价','Price')+'</th><th>'+L('数据位置','Source path')+'</th><th>'+L('归属','Link')+'</th></tr></thead><tbody>';
+    for(const o of sorted){
+      const focus=o.ids.includes(r.sku),match=focus&&r.linked===r.expected;
+      const tag=o.issue?L('待核实','Check'):focus?L('目标规格','Selected'):r.siblingSkus.includes(o.sku)?L('其他规格同价','Sibling price'):L('其他规格','Other');
+      h+='<tr class="'+(focus?'focus-row':'')+(match?' ok':'')+'"><td>'+esc(o.sku||o.ids.join(' / ')||'—')+'</td><td>'+esc(o.amount?o.amount+' '+o.currency:'—')+'</td><td class="path">'+esc(o.path)+'</td><td title="'+esc(o.issue?t[o.issue]:'')+'">'+tag+'</td></tr>';
+    }
+    h+='</tbody></table></div>';
+  }
+  const extra=r.offers.length>40?L('只列前 40 条，目标规格优先。','First 40 shown with linked offers first.')+' ':'';
+  h+='<p class="hint">'+extra+esc(sourceName())+' · '+L('按 SKU 关联，保留前导零和大小写。','Matched by SKU, preserving case and leading zeros.')+'</p>';
+  id('offersCard').innerHTML=h;
+}
+function render(){
+  all('[aria-invalid]').forEach(e=>e.removeAttribute('aria-invalid'));
+  const d=data();
+  try{
+    last=audit(d);displaySummary(last);displayNotes(last);displayOffers(last);
+    id('activeLabel').textContent=last.active?L('使用促销价','Sale active'):L('使用原价','Regular price');
+  }catch(e){
+    last=null;
+    const key=fieldIds[e.field]||e.field;
+    if(key&&id(key))id(key).setAttribute('aria-invalid','true');
+    if(key==='start'||key==='end')id('schedule').open=true;
+    const reason=errors()[e.code]||L('请检查输入格式。','Please review the input.');
+    id('activeLabel').textContent='';
+    id('summary').dataset.kind='input';
+    id('summary').innerHTML='<div class="headline"><span class="id">PRICE REPLAY</span><span class="status">'+L('等待输入','Waiting for input')+'</span></div><h2>'+L('请检查','Check ')+' '+esc(fieldNames()[key]||L('当前数据','your data'))+'</h2><p>'+esc(reason)+'</p>';
+    id('observations').innerHTML='<h2>'+L('需要准备什么','What you need')+'</h2><p class="hint">'+L('商品源的一行价格、买家实际选中的规格和网页上的 Offer 金额。所有内容只在本机处理。','One catalog row, the selected SKU and the Offer amount. Nothing is uploaded.')+'</p>';
+    id('offersCard').textContent='';
+  }
+  id('offersCard').hidden=!last;
+  for(const i of ['copy','print','download'])id(i).disabled=!last;
+}
+
+function reportText(){
+  const r=last,d=data(),n=conclusion(r),t=texts(r);
+  const show=x=>x?x+' '+r.currency:L('无法确认','Unknown');
+  return [
+    L('价签回放 · 单个规格核价单','Price Replay · Variant check'),
+    sourceName(),n.status+' · '+n.title,n.desc,'',
+    'SKU  '+r.sku+'  × '+r.units,
+    L('原价','List')+'   '+show(r.base),
+    L('促销价','Sale')+'   '+(d.sale?d.sale+' '+r.currency:'—'),
+    L('促销区间','Window')+'   '+(d.start?'['+d.start+', '+d.end+')':'—'),
+    L('商品源应报价','Catalog')+'   '+show(r.expected),
+    L('买家所选','Buyer selection')+'   '+(d.visible.sku||'—')+'  × '+(d.visible.units||'—')+'   '+(d.visible.amount||'—')+' '+d.visible.currency+'  '+(d.visible.basis==='unit'?L('单件','unit'):L('整套','lot')),
+    L('展示总价','Display total')+'   '+show(r.shown),
+    L('目标结构化报价','Linked offer')+'   '+show(r.linked),'',
+    ...r.findings.map(f=>'• '+t[f.code]),'',
+    L('报价位置','Offer paths'),
+    ...r.offers.map(o=>[o.path,o.ids.join(' / ')||'—',o.amount||'—',o.currency,o.issue?t[o.issue]:''].join('   ')),
+    '',L('这份记录只反映提供的输入。未访问外部平台、核验结账或确认收录。','This record covers the supplied inputs. No external review, indexing or checkout was verified.')
+  ].join('\n');
+}
+function download(text,filename){
+  const url=URL.createObjectURL(new Blob(['\ufeff',text],{type:'text/plain;charset=utf-8'}));
+  const a=document.createElement('a');a.href=url;a.download=filename;document.body.append(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),2000);
+}
+function renderLab(){
+  const names={
+    shortcut:[L('只查相邻规格','The nearby price'),L('证据不足','Insufficient'),L('金额命中 89.40 元，记录却只给出了 SEA-06 的报价。缺少目标规格时，不能确认 PINE-06 的报价。','A price of 89.40 appears on SEA-06. The returned evidence contains no offer for PINE-06.')],
+    observed:[L('查目标规格','The selected offer'),L('价差 18.60 元','CNY 18.60 apart'),L('选中的 PINE-06 应为促销价 89.40 元。它对应的结构化报价仍为 108 元。','PINE-06 is on sale for 89.40 at the observation time. Its structured offer says 108.00.')],
+    proposed:[L('只改一处报价','A single edit'),L('副本金额一致','Aligned simulation'),L('在模拟副本中只修正目标报价，三个金额才一致。无法据此声称商家已完成修复。','Changing the target price in a copy brings all three amounts into agreement. The observed offer remains unchanged.')]
+  };
+  id('proofCards').innerHTML=Object.entries(names).map(([key,[label,tag,body]],i)=>{
+    const x=proofData.examples[key];
+    return '<article><span class="step">0'+(i+1)+'　/　'+x.sources.length+' '+L('份记录','sources')+'</span><h2>'+label+'</h2><div class="badge">'+tag+'</div><p>'+body+'</p>'+
+      '<details><summary>'+L('查看证据来源','Source records')+'</summary><code>'+esc(x.query)+'</code><code>'+esc(x.sources.join('\n')).replace(/\n/g,'<br>')+'</code>'+
+      '<span class="hint">receiptId</span><code>'+x.receiptId+'</code><span class="hint">bundleSha256</span><code>'+x.digest+'</code></details>'+
+      '<button class="btn" data-view="'+fixed[key]+'">'+L('载入这组数据','Open this capture')+' ↗</button></article>';
+  }).join('');
+  id('pins').innerHTML='<b>sha256</b><code>'+proofData.pin.sha256+'</code><b>stateRoot</b><code>'+proofData.pin.stateRoot+'</code>';
+  for(const b of all('[data-view]'))b.onclick=()=>loadExample(b.dataset.view);
+}
+function renderInstructions(){
+  const rows=[
+    [L('填入商品源','Copy a catalog row'),
+     L('从商品表复制目标规格的 SKU、整套价格和核对时刻。若买家至少要买六支，填写六支起售的总价和件数 6。','Copy the target SKU, lot price and time from the same market. If six items are sold together, use the total for six.'),
+     L('促销时段需写全日期、时间和偏移量。示例中的两个时刻相差 5 分钟。','Specify the full date, time and offset. The two example instants are five minutes apart.'),
+     '2026-11-11T20:00+08:00\n2026-11-11T12:05Z'],
+    [L('看买家实际选中哪一款','Check the selection'),
+     L('在商品详情页切到目标颜色、尺寸或包装，再记录选中的 SKU、数量、币种与显示金额。切换前后金额相同也要核对编号。','Select the color, size or pack on the product page. Record the actual SKU, units, currency and amount, even if the amount stays the same.'),
+     L('若看到的是单件价，选“单件价”。工具会显示换算总价，同时提醒确认整套价格是否可见。','If only a unit price is shown, choose Each. Review the computed total and confirm the buyer can see a full lot price.'),
+     'PINE-06\n14.90 × 6 = 89.40 CNY'],
+    [L('找网页报价','Find the markup'),
+     L('在已获授权或公开的商品页查看网页源代码，搜索 application/ld+json。将含有 Product 和 Offer 的 JSON 片段粘贴到核价台。','On a public or authorized product page, view the source and find application/ld+json. Copy the JSON containing the Product and Offer.'),
+     L('可粘贴数组或多个 JSON-LD 脚本片段。只有截图时可手动填入确认过的 Offer 编号、金额和币种。','Paste an array or several JSON-LD blocks. You can also transcribe a known Offer with its SKU, amount and currency.'),
+     '{"@type":"Offer",\n "sku":"PINE-06",\n "price":"108.00",\n "priceCurrency":"CNY"}']
+  ];
+  id('instructions').innerHTML=rows.map(([h,p,q,c],i)=>'<article><span class="step">0'+(i+1)+'</span><h2>'+h+'</h2><p>'+p+'</p><p>'+q+'</p><code>'+esc(c)+'</code></article>').join('');
+}
+function language(toEnglish){
+  clearTimeout(timer);id('toast').textContent='';
+  english=toEnglish;document.documentElement.lang=english?'en':'zh-CN';
+  document.title=L('价签回放 · Price Replay','Price Replay · Variant check');
+  for(const [e,cn,en] of labels)e.textContent=L(cn,en);
+  id('lang').textContent=L('EN','中文');id('lang').lang=english?'zh-CN':'en';
+  presetList();remember();renderLab();renderInstructions();render();
+}
+for(const x of all('.currency'))for(const c of Object.keys(currencies))x.add(new Option(c,c));
+for(const b of all('[data-page]'))b.onclick=()=>page(b.dataset.page,true);
+id('back').onclick=()=>page('desk',true);
+id('lang').onclick=()=>language(!english);
+id('pasteGuide').onclick=()=>page('guide',true);
+id('example').onchange=e=>loadExample(e.target.value);
+id('same').onclick=()=>{
+  put('pageSku',val('sku'));put('pageUnits',val('quantity'));put('pageCurrency',val('currency'));edit();
+  toast(L('已复制规格、件数与币种，金额需单独核实。','SKU, lot and currency copied. Check the amount separately.'));
+};
+id('new').onclick=()=>{
+  if(!confirmOverwrite())return;
+  fill({quantity:1,currency:'CNY',at:new Date().toISOString().replace(/\.\d{3}Z$/,'Z'),visible:{units:1,currency:'CNY',basis:'total'}},'own');
+  id('sku').focus();
+};
+id('oneMode').onclick=()=>{if(inputMode!=='one'){mode('one');edit()}};
+id('rawMode').onclick=()=>{if(inputMode!=='raw'){mode('raw');edit()}};
+id('download').onclick=()=>{if(last)download(reportText(),'PriceReplay-'+last.at.slice(0,10)+'.txt')};
+id('copy').onclick=async()=>{
+  if(!last)return;
+  try{await navigator.clipboard.writeText(reportText());toast(L('已复制核价单。','Summary copied.'))}
+  catch{toast(L('浏览器未允许复制，请下载核价单。','Clipboard unavailable. Please save the report.'))}
+};
+id('print').onclick=()=>{if(last)window.print()};
+id('openFile').onclick=()=>id('file').click();
+id('file').onchange=async e=>{
+  const file=e.target.files[0];e.target.value='';
+  if(!file)return;
+  if(file.size>4e6){toast(errors().size);return}
+  try{
+    const raw=await file.text();parseMarkup(raw);
+    if(current==='own' && val('raw') && !window.confirm(L('替换当前报价片段？','Replace the markup?')))return;
+    put('raw',raw);edit();
+  }catch(e){toast(errors()[e.code]||errors().markup)}
+};
+id('format').onclick=()=>{
+  try{const pretty=JSON.stringify(parseMarkup(val('raw')),null,2);if(pretty.length>1000000)throw {code:'size'};put('raw',pretty);render()}
+  catch(e){toast(errors()[e.code]||errors().markup)}
+};
+for(const x of all('#inputs input:not([type=file]),#inputs select,#inputs textarea')){
+  x.addEventListener(x.tagName==='SELECT'?'change':'input',edit);
+}
+presetList();renderLab();renderInstructions();fill(example(),'collision');
+
+})();</script>
+</body>
+</html>

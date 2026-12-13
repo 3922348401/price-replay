@@ -1,0 +1,153 @@
+{
+  "lens": "observed",
+  "query": "\"captured shelf labels\"",
+  "receiptId": "qr_2e7893a9017041eab917e414",
+  "pin": {
+    "sha256": "848e9587db7c22123f537b40e91a52bc88e6c61733c2bb7c3ae8e6c128096bd7",
+    "stateRoot": "sha256-9abc784ce63011e98308c4d2c6d229f8ffb4f98aee9ec1da3e8c3414d992d328"
+  },
+  "sources": [
+    {
+      "path": "shelf/01-feed.md",
+      "objectId": "sha256-8583f3ad2ebe70faffb033a1b90f0779187752061a888c167234020a65c16a97",
+      "returnedBytes": [
+        0,
+        573
+      ],
+      "factBytes": [
+        373,
+        573
+      ],
+      "factSha256": "1dec68d8958e81645d951380886ffc0b543044019e7338b251bbb24f38d2505a",
+      "role": "feed",
+      "sku": "PINE-06"
+    },
+    {
+      "path": "shelf/02-display.md",
+      "objectId": "sha256-dee15d2a82106a82d34c43f981ddd400eb8b2e4746b612b3d9cb4d1a82619036",
+      "returnedBytes": [
+        0,
+        423
+      ],
+      "factBytes": [
+        320,
+        423
+      ],
+      "factSha256": "ed3c607b24c3143a453895184fcb98179eadc3f7a517e6eef3ea1cf4f15b84ab",
+      "role": "visible",
+      "sku": "PINE-06"
+    },
+    {
+      "path": "shelf/03-sea.md",
+      "objectId": "sha256-9ff60aecc73fa67601ba63fd98cdc34e6c1670bd2aa8ecd460dfc443e47e3af1",
+      "returnedBytes": [
+        0,
+        496
+      ],
+      "factBytes": [
+        337,
+        496
+      ],
+      "factSha256": "574e71915510fd7d1b2854fa929fc4f4724ce05a9c1fb7e046b900bb97ef667f",
+      "role": "offer",
+      "sku": "SEA-06"
+    },
+    {
+      "path": "shelf/04-single.md",
+      "objectId": "sha256-120fc69be0ea73815b0cdf6bb9d8099320878079ef7ba78f28728161b1c58323",
+      "returnedBytes": [
+        0,
+        442
+      ],
+      "factBytes": [
+        282,
+        442
+      ],
+      "factSha256": "6704ebb50696d7df567b5bfd2a3611ad1455f598def04295572fe3faaeda6475",
+      "role": "offer",
+      "sku": "PINE-01"
+    },
+    {
+      "path": "shelf/05-selected.md",
+      "objectId": "sha256-196123bd06058a20aa34fcede9845e2a4b39dea3d381c2b7d590e1dc5f5d178d",
+      "returnedBytes": [
+        0,
+        462
+      ],
+      "factBytes": [
+        300,
+        462
+      ],
+      "factSha256": "2928a5198fc3e0ae08f71dc227584117966305be902b52da12d2b80aba8da37e",
+      "role": "offer",
+      "sku": "PINE-06"
+    }
+  ],
+  "decision": {
+    "status": "mismatch",
+    "sku": "PINE-06",
+    "units": 6,
+    "currency": "CNY",
+    "at": "2026-11-11T12:05:00.000Z",
+    "active": true,
+    "base": "108.00",
+    "expected": "89.40",
+    "shown": "89.40",
+    "linked": "108.00",
+    "offers": [
+      {
+        "path": "$.hasVariant[0].offers",
+        "sku": "SEA-06",
+        "ids": [
+          "SEA-06"
+        ],
+        "currency": "CNY",
+        "amount": "89.40",
+        "issue": ""
+      },
+      {
+        "path": "$.hasVariant[1].offers",
+        "sku": "PINE-01",
+        "ids": [
+          "PINE-01"
+        ],
+        "currency": "CNY",
+        "amount": "18.00",
+        "issue": ""
+      },
+      {
+        "path": "$.hasVariant[2].offers",
+        "sku": "PINE-06",
+        "ids": [
+          "PINE-06"
+        ],
+        "currency": "CNY",
+        "amount": "108.00",
+        "issue": ""
+      }
+    ],
+    "findings": [
+      {
+        "code": "offerMismatch",
+        "severity": "mismatch",
+        "source": "schema"
+      },
+      {
+        "code": "sibling",
+        "severity": "note",
+        "source": "schema"
+      },
+      {
+        "code": "baseStillShown",
+        "severity": "note",
+        "source": "schema"
+      }
+    ],
+    "related": [
+      "$.hasVariant[2].offers"
+    ],
+    "siblingSkus": [
+      "SEA-06"
+    ]
+  }
+}

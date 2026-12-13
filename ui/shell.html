@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; connect-src 'none'; base-uri 'none'; form-action 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:">
+<title>价签回放 · Price Replay</title>
+<style>/* CSS_SOURCE */</style>
+</head>
+<body>
+<header><div class="wrap head">
+ <div class="brand"><svg width="38" height="38" viewBox="0 0 40 40" aria-hidden="true">
+ <path fill="#ee703e" d="M5 6h17l14 14-7 7L5 6Z"/><path fill="#12554a" d="M4 10h14l16 16-10 10L4 16Z"/><circle fill="white" cx="11" cy="15" r="2.1"/></svg>
+ <div><b data-en="Price Replay">价签回放</b><small data-en="VARIANT CHECK">PRICE REPLAY</small></div></div>
+ <nav><button data-page="desk" aria-current="page" data-en="Price check">核价台</button><button data-page="evidence" data-en="Evidence lab">证据回放</button><button data-page="guide" data-en="Guide">用法</button></nav>
+ <div class="extra"><span class="offline"><i></i><span data-en="Offline">本机离线</span></span><button id="lang" lang="en">EN</button></div>
+</div></header>
+<main class="wrap">
+<div id="desk" class="page">
+ <div class="intro">
+ <div><h1 data-en="Check a product variant">核对单个商品规格</h1><p data-en="Compare the catalog, the selected price and the offer in the page markup.">对照商品源、买家所选规格和网页结构化报价。</p></div>
+ <div class="tools"><div class="preset"><label for="example" data-en="Try a case">载入示例</label><select id="example"></select></div>
+ <button class="btn primary" id="new"><span class="plus" aria-hidden="true">＋</span><span data-en="New check">填写我的商品</span></button></div>
+ </div>
+ <div class="workspace">
+ <div class="sheet" id="inputs">
+ <div class="tabline"><span class="step" aria-hidden="true">01</span><h2 data-en="Catalog row">商品源</h2><span class="flag" id="sourceLabel"></span></div>
+ <div class="fields">
+  <label class="span2"><span data-en="Target SKU">目标规格编号 SKU</span><input id="sku" maxlength="160" placeholder="PINE-06" autocomplete="off"></label>
+  <label><span data-en="Lot size">一套件数</span><input id="quantity" inputmode="numeric" placeholder="6" autocomplete="off"></label>
+  <label><span data-en="Currency">币种</span><select id="currency" class="currency"></select></label>
+  <label><span data-en="Lot price">整套原价</span><input id="price" placeholder="108.00" inputmode="decimal" autocomplete="off"></label>
+  <label><span data-en="Sale · optional">整套促销价</span><input id="sale" inputmode="decimal" autocomplete="off" placeholder="—"></label>
+  <label class="full"><span data-en="Time of observation · include Z or an offset">核对时刻 · 带时区</span><input id="at" class="clock" placeholder="2026-11-11T20:05:00+08:00" spellcheck="false" autocomplete="off"></label>
+ </div>
+ <details id="schedule"><summary><span data-en="Promotion window">促销起止时间</span><small id="activeLabel"></small></summary>
+  <label class="wide"><span data-en="Start · included">开始时刻 · 包含</span><input id="start" class="clock" placeholder="2026-11-11T20:00+08:00" spellcheck="false" autocomplete="off"></label>
+  <label class="wide"><span data-en="End · excluded">结束时刻 · 不包含</span><input id="end" class="clock" placeholder="2026-11-12T00:00+08:00" spellcheck="false" autocomplete="off"></label>
+  <p class="hint" data-en="Leave both times empty for a sale with no time restriction.">若促销价不分时段，起止时间都留空。</p>
+ </details>
+ <div class="divider"></div>
+ <div class="tabline"><span class="step" aria-hidden="true">02</span><h2 data-en="Buyer view">买家看到的价格</h2><button id="same" class="link" data-en="Copy SKU &amp; lot">沿用规格和件数</button></div>
+ <div class="fields">
+  <label class="span2"><span data-en="Selected SKU">实际选中的 SKU</span><input id="pageSku" maxlength="160" autocomplete="off" placeholder="PINE-06"></label>
+  <label><span data-en="Units">实际件数</span><input id="pageUnits" inputmode="numeric" placeholder="6" autocomplete="off"></label>
+  <label><span data-en="Currency">币种</span><select id="pageCurrency" class="currency"></select></label>
+  <label><span data-en="Display price">展示金额</span><input id="pageAmount" inputmode="decimal" autocomplete="off" placeholder="89.40"></label>
+  <label><span data-en="Basis">计价方式</span><select id="basis"><option value="total" data-en="Lot">整套价</option><option value="unit" data-en="Each">单件价</option></select></label>
+ </div>
+ <div class="divider"></div>
+ <div class="tabline"><span class="step" aria-hidden="true">03</span><h2 data-en="Structured offer">结构化报价</h2><button class="link" id="pasteGuide" data-en="Where is it?">去哪里找？</button></div>
+ <div class="switch"><button id="rawMode" aria-pressed="true" data-en="Paste JSON-LD">粘贴 JSON-LD</button><button id="oneMode" aria-pressed="false" data-en="Type one offer">手填一条报价</button></div>
+ <div id="rawWrap">
+  <label class="wide"><span class="flex"><span data-en="Product or Offer">商品或报价片段</span><span class="aside" data-en="Max 1M characters">限 100 万字符</span></span>
+   <textarea id="raw" rows="6" spellcheck="false" autocomplete="off" placeholder='{"@type":"Product","sku":"PINE-06","offers":{"@type":"Offer","price":"108.00","priceCurrency":"CNY"}}'></textarea></label>
+  <div class="flex"><button class="link" id="openFile" data-en="Open JSON / TXT">选择 JSON 或 TXT</button><input type="file" id="file" hidden accept=".json,.txt,.jsonld"><button class="link" id="format" data-en="Format">整理缩进</button></div>
+ </div>
+ <div class="fields" id="oneWrap" hidden>
+  <label class="full"><span data-en="Offer SKU">报价所属 SKU</span><input id="offerSku" maxlength="160" placeholder="PINE-06" autocomplete="off"></label>
+  <label><span data-en="Currency">币种</span><select id="offerCurrency" class="currency"></select></label>
+  <label class="span2"><span data-en="Offer price · full lot">报价金额 · 整套</span><input id="offerAmount" inputmode="decimal" autocomplete="off" placeholder="108.00"></label>
+ </div>
+ <p class="hint" data-en="Use product fields only. Do not paste customer details, payment data or login information.">只填商品字段，勿粘贴客户资料、支付信息或登录凭据。</p>
+ </div>
+ <div class="results" id="results">
+ <div class="summary" id="summary" aria-live="polite" aria-atomic="true"></div>
+ <div class="card" id="observations"></div>
+ <div class="card" id="offersCard"></div>
+ <div id="exportRow"><button id="copy" class="btn" data-en="Copy summary">复制摘要</button><button id="download" class="btn primary" data-en="Save report">下载核价单</button><button class="btn" id="print" data-en="Print">打印</button></div>
+ <p id="disclaimer" class="hint" data-en="Results cover the supplied snapshot only. No website is scanned and no product is edited.">结果仅针对当前输入。工具不访问店铺，不修改商品。</p>
+ </div>
+ </div>
+</div>
+<div class="page" id="evidence" hidden>
+ <div class="intro"><div><h1 data-en="Three verified searches, three decisions">三次查询，三种判断</h1>
+ <p data-en="All three receipts check out. Only one contains the observed offer for the target SKU.">三份回执都通过校验，只有一份包含目标规格的现场报价。</p></div></div>
+ <div class="lab" id="proofCards"></div>
+ <section class="card note"><h2 data-en="What can a receipt establish?">回执能证明什么？</h2>
+ <p data-en="Each receipt records a search of the same synthetic Knolo image. It binds returned passages to the pinned bytes. The selected SKU, price and time still need a separate check.">三次查询共用同一份模拟知识包。回执可以核对查询和返回片段是否匹配指定文件。商品编号、价格和时间仍需另行判断。</p>
+ <p data-en="These are saved build results. To verify locally, run npm ci --ignore-scripts and npm run verify in the accompanying source project. Custom inputs never receive these example receipts.">此页展示生成时保存的结果。在配套源代码目录依次运行 npm ci --ignore-scripts 和 npm run verify 可复核。你自己填入的数据与示例回执相互独立。</p>
+ <div class="pins" id="pins"></div>
+ </section>
+</div>
+<div class="page" id="guide" hidden>
+ <div class="intro"><div><h1 data-en="How to check a price">一次核价怎么做</h1><p data-en="Use observations for one SKU, one market and one point in time.">每次只核对一个规格、一个销售地区和同一时刻。</p></div>
+ <button class="btn primary" id="back" data-en="Return to check">回到核价台</button></div>
+ <div id="instructions" class="lab"></div>
+ <article class="card note"><h2 data-en="Limits and privacy">使用边界与隐私</h2>
+ <p data-en="No account, network requests, cookies, analytics or local storage. Reloading resets the example. Reports include the SKU and amounts. Check them before sharing.">无需登录。页面不发网络请求，不保存输入，不用 Cookie 或统计脚本。刷新页面会恢复示例。核价单含商品编号与金额，请自行确认后再分享。</p>
+ <p data-en="The tool reads a narrow subset of Schema.org Product, ProductGroup, Offer and local @id references. It never follows URLs or interprets page scripts. It does not evaluate shipping, tax, eligibility, region rules, currency conversion, reviews, discounts at checkout or platform policies.">仅识别 Schema.org 的部分 Product、ProductGroup、Offer 及同段数据中的 @id 引用。工具不会跟随链接或执行脚本。运费、税费、资格、地区限制、汇率、评价、结账优惠与平台审核均不在核对范围内。</p>
+ <p data-en="Use explicit SKU strings and plain decimal amounts. One Offer amount must refer to the same lot as the catalog. The comparison assumes all entries are for the same market and instant. UTC offsets are mandatory. The end of a promotion is excluded for this model.">编号须用文本，金额用十进制数字。报价须对应商品源中同一套商品，假设所有记录指向同一市场与时刻。时间须附时区。本工具采用包含开始、不包含结束的促销区间。</p>
+ <p data-en="External references open only when you click.">点开以下资料才会访问外部网站。</p>
+ <div class="guideLinks">
+ <a href="https://support.google.com/merchants/answer/12159029" target="_blank" rel="noreferrer noopener" data-en="Google · Price differences ↗">Google · 商品价格不匹配 ↗</a>
+ <a href="https://developers.google.com/search/docs/appearance/structured-data/product-variants" target="_blank" rel="noreferrer noopener" data-en="Google · Product variants ↗">Google · 多规格商品 ↗</a>
+ </div></article>
+</div>
+</main>
+<footer class="wrap"><span>PRICE REPLAY　/　1.0</span><span data-en="Local check · No store connection">本机核对 · 未连接任何店铺</span></footer>
+<div id="toast" role="status"></div>
+<script>/* JS_SOURCE */</script>
+</body>
+</html>
